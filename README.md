@@ -16,6 +16,7 @@ Notación usada en el artículo: g = λħ/(m²ω³), a = ω δτ, u_k = x_k / a,
 
 ```
 articulo/
+  Oscilador_anarmonico_corregido.pdf      Versión corregida tras la evaluación de pares
   version_original_Trinomio_de_Oro.pdf    Versión enviada a evaluación
   overleaf/                               Fuente LaTeX lista para subir a Overleaf
     main.tex                              Artículo
