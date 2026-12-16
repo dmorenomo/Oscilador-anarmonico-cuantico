@@ -33,6 +33,8 @@ anexos/
   respuesta_pares.pdf                     Respuesta a la evaluación de pares
 presentacion/
   exposicion_oscilador_anarmonico.pdf     Diapositivas de la exposición
+referencias/
+  README.md                               Bibliografía del artículo con DOI y enlaces a arXiv
 ```
 
 ## Cómo usar
