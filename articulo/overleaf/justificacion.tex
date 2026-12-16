@@ -1,0 +1,95 @@
+\onecolumn
+\appendix
+\renewcommand{\thesection}{J}
+\section*{Anexo J. Justificación de las correcciones}
+\addcontentsline{toc}{section}{Anexo J. Justificación de las correcciones}
+\setcounter{table}{0}\renewcommand{\thetable}{J\arabic{table}}
+
+\noindent Este anexo no forma parte del límite de seis páginas. Lista cada crítica del reporte de evaluación de pares (4 de diciembre de 2026), el cambio introducido en el manuscrito (M) y su justificación, citando la bibliografía del artículo. Se usan tres fuentes de evidencia: (i) la bibliografía, (ii) los valores ya reportados por el equipo en M y en los anexos A y V, tal como los cita el reporte, y (iii) cálculos deterministas nuevos (diferencias finitas y matriz de transferencia) hechos para esta revisión, que reproducen a todas las cifras mostradas las tablas de referencia de los evaluadores. \textbf{No se generaron nuevas corridas Monte Carlo ni se modificó ningún resultado estadístico del equipo.} Lo que solo puede resolver el equipo se marca en rojo en M y se resume en la sección J.5.
+
+\noindent\textbf{Estado:} \textbf{A} = atendida en el texto; \textbf{P} = atendida parcialmente (la corrección textual está hecha, faltan datos o corridas del equipo); \textbf{E} = requiere exclusivamente al equipo.
+
+\subsection*{J.1 Críticas mayores (sección 3 del reporte)}
+\footnotesize
+\begin{longtable}{>{\raggedright}p{2.6cm}>{\raggedright}p{5.4cm}>{\raggedright}p{6.9cm}c}
+\toprule
+Crítica & Cambio en M & Justificación (bibliografía) & Est.\\\midrule\endhead
+3.1 Criterio de Metropolis & Sec.~2.5 reescrita: se acepta con probabilidad $\min(1,e^{-\Delta S_E})$; se elimina la frase ``si $\Delta S<0$ \ldots{} de lo contrario no se tendrá en cuenta''. Se explica balance detallado, se distingue $h$ (amplitud) de $d$ (salto) y se exige congelar $h$ antes de medir. & Metropolis \textit{et al.}~\cite{metropolis} y Hastings~\cite{hastings}: con propuesta simétrica el criterio $\min(1,\pi'/\pi)$ garantiza que $\pi\propto e^{-S_E}$ sea estacionaria. Aceptar solo descensos minimiza la acción y no muestrea fluctuaciones (Westbroek \textit{et al.}~\cite{westbroek}). Falta adjuntar el núcleo exacto de cada implementación e indicar qué versión produjo cada figura. & P\tabularnewline
+3.2 Acción confundida con entropía & ``Cambio de entropía adimensional'' sustituido por ``cambio de acción euclídea''; se aclara que Metropolis muestrea el peso $e^{-S_E/\hbar}$, no minimiza nada. & $S_E$ tiene dimensiones de acción y $S_E/\hbar$ es adimensional (Kleinert~\cite{kleinert}; Creutz y Freedman~\cite{creutz}). La entropía es $-k_B\sum p_i\ln p_i$, otra magnitud. & A\tabularnewline
+3.3 Adimensionalización y derivación local & Se define $g=\lambda\hbar/(m^2\omega^3)$, $a=\omega\delta\tau$, $\tau_k=k\delta\tau$, $x_k=x(\tau_k)$, $u_k=x_k/a$, $u_{N_\tau+1}\equiv u_1$. Acción reescalada y $\Delta S_E$ local numeradas (ecs.~\eqref{eq:Su}--\eqref{eq:dS}) con $u_c+u_k$. Se elimina ``$\hbar=c=1$'' (no interviene $c$). & Esquema de Mittal \textit{et al.}~\cite{mittal}. Se añadió la prueba automatizada pedida: la diferencia local coincide con la global en 800 configuraciones aleatorias, incluidos los extremos de la red (error relativo $\sim10^{-14}$). Las páginas 3 y 5 de V (signo $u_c-u_k$ y factores de dos) deben corregirse en las notas manuscritas. & P\tabularnewline
+3.4 Periodicidad y contaminación térmica & Sec.~2.4: $Z=\operatorname{Tr}e^{-\beta H}$, densidad térmica $P_\beta(x)$ \eqref{eq:Pbeta} y criterio $\beta\Delta E_{10}\ge20$. Se corrige la inferencia ``condiciones periódicas \emph{entonces} factores térmicos despreciables''. Se aclara que $\beta$ representa $\hbar\beta\omega$. Se reporta $N_\tau=\operatorname{int}(250/a)$ según V, p.~1. & Westbroek \textit{et al.}~\cite{westbroek} y Creutz y Freedman~\cite{creutz}: la periodicidad produce la traza; la proyección al estado base la da $\beta$ grande. Falta confirmar $N_\tau$, $\delta\tau$ y $\beta$ efectivos por corrida y comparar dos extensiones a paso fijo. & P\tabularnewline
+3.5 Teorema del virial & Sec.~2.6: derivación con $D=(xp+px)/2$ y afirmación explícita de que la identidad es exacta para todo $g\ge0$. En sec.~4.4 se dice que lo que fallaba eran los momentos de Gemini. Se separa energía virial de red y energía espectral de red (tabla~4). Fórmula de varianza con covarianza. & Identidad $\langle[H,D]\rangle=0$ en estados estacionarios. Verificado: con los momentos de referencia, $\langle x^2\rangle+3g\langle x^4\rangle$ reproduce $E_0$ a $10^{-5}$ para los cuatro $g$ (tabla~3). Con los momentos de Gemini se obtendría $E_0=10.54$ para $g=1000$ en lugar de $6.69$. Falta la comprobación con un estimador cinético independiente. & P\tabularnewline
+3.6 Densidad del primer excitado & Se retiran los histogramas de $|\psi_1|^2$ (antiguas figs.~3 y 5, mitad derecha); se conservan los correladores (nueva fig.~2). Se explica por qué la cadena no muestrea $|\psi_1|^2$. & La distribución objetivo es $P_\beta$ \eqref{eq:Pbeta}, dominada por $|\psi_0|^2$; $|\psi_1|^2=2x^2|\psi_0|^2$ solo vale para $g=0$. Si el equipo implementa un estimador con inserción de operador impar, podría reincorporarse y compararse con diagonalización a $g=1000$. & A\tabularnewline
+3.7 Ajustes espectrales y escala temporal & Ec.~\eqref{eq:corr}: $\ln C(n\delta\tau)=\ln A-\delta\tau\Delta E_{10}\,n$, $\Delta E_{10}=-b/\delta\tau$, factor $\ln10$ si se usa $\log_{10}$, y $A=|\langle0|x|1\rangle|^2\ne C(0)$. Masa efectiva con $\arccosh$ \eqref{eq:meff}. El ajuste $14.666\pm0.000$ se declara rechazado. & Descomposición espectral estándar (Morningstar~\cite{morningstar}; Westbroek \textit{et al.}~\cite{westbroek}). Un error nulo con tres puntos en la ventana indica un ajuste degenerado. Faltan la función de ajuste, ventanas, covarianza, $\chi^2/$dof y el tratamiento de puntos no positivos, que solo tiene el equipo. & P\tabularnewline
+3.8 Límite continuo & Nueva sec.~4.3 y fig.~4a: se muestra que la extrapolación desde $a\in[0.10,0.25]$ falla para $g=1000$ y se explica con el escalamiento $g^{1/3}$ y $a\Delta E_{10}$. Se declara que las mallas finas del Anexo A no se han corrido con MCMC; no se reporta un límite continuo Monte Carlo. & Error $O(a^2)$ (Creutz y Freedman~\cite{creutz}); el parámetro de control es $a\Delta E_{10}$. Cálculo determinista nuevo: extrapolación lineal desde $a\ge0.10$ da $5.86$ ($-12.5$\,\%); con $a\le0.04$ y ajuste en $a^2$, $6.66$ ($-0.5$\,\%). Esto valida el protocolo propuesto solo sin ruido. & P\tabularnewline
+3.9 Aceptación y termalización & Tabla~1 (Mittal) se presenta tipografiada y atribuida como calibración externa; tabla~2 con los parámetros propios. Se reconoce aceptación de $72$--$80$\,\% fuera del intervalo fijado y se explica su efecto (mezcla lenta, no sesgo). & Mittal \textit{et al.}~\cite{mittal}, Tabla~I. La tasa de aceptación no es por sí sola un criterio de validez (Westbroek \textit{et al.}~\cite{westbroek}). Faltan $N_{\rm therm}$, trazas desde arranques independientes y costo por muestra efectiva. & P\tabularnewline
+3.10 Incertidumbres (\texttt{uwerr}) & Sec.~3.4: se declara que \texttt{uwerr} fijaba $\tau_{\rm int}=1/2$ y que los errores de la tabla~5 están subestimados. Se define $\tau_{\rm int}$ y $N_{\rm eff}$. Se eliminan todas las afirmaciones de ``excelente acuerdo''. & Wolff~\cite{wolff}: método $\Gamma$ y ventana automática. Recalcular los errores exige las series temporales de cada corrida, que no están disponibles. & E\tabularnewline
+3.11 Métodos de referencia & DVR y GEVP se declaran ``no ejecutados'' y se citan como contexto~\cite{dvr,luscher}. Se describen las referencias efectivamente usadas (diferencias finitas y matriz de transferencia, sec.~3.3). Se corrige ``coinciden a $\lambda=10^{-6}$'' (era una tolerancia, no un acoplamiento) eliminando la frase. & Las referencias continuas y de red de las tablas~3--4 se recalcularon en esta revisión y coinciden con las de los evaluadores a todas las cifras mostradas. Falta la tabla de convergencia de Fock ($\Omega$, $N$) del equipo; el Anexo A muestra $E_2$ no convergido con $N=120$ para $g=1000$. & P\tabularnewline
+3.12 Validación cuantitativa & Nuevas tablas~3--5: referencias del continuo y de red, corridas propias frente a la red al mismo $a$ y cociente $r$ presentado como diagnóstico, no como significancia. La fig.~3 indica qué valores son a $a=0.10$ y cuáles a $0.02$. Contraste perturbativo en fig.~4b. & Tablas recalculadas (sección J.6). Las cifras propias se copian tal como aparecen en M (salidas de consola) y en el reporte (Anexo A, tabla A3). Discrepancia $0.985$ (consola) frente a $0.982$ (A3) para la brecha armónica: debe aclararla el equipo. & P\tabularnewline
+3.13 Reproducibilidad y cita [10] & La cita [10] sin entrada se sustituye por la referencia al código~\cite{codigo} con versiones de software; el identificador persistente queda marcado como pendiente. Se separan explícitamente resultados aceptados y rechazados (sec.~4.4). & Los archivos (notebooks, bitácoras, semillas) solo los tiene el equipo. & E\tabularnewline
+3.14 Acoplamiento negativo & Sec.~4.5 reescrita: $g<0$ da una medida no normalizable (metaestabilidad); la propuesta futura se cambia al doble pozo estable $V=\kappa(x^2-v^2)^2$ con instantones en el régimen $S_0/\hbar\gg1$. Se retira la afirmación de una comparación de instantones ya realizada. & Coleman~\cite{coleman} (decaimiento del falso vacío); Schäfer~\cite{schafer} (doble pozo e instantones con Monte Carlo). & A\tabularnewline
+\bottomrule
+\end{longtable}
+
+\subsection*{J.2 Críticas menores (sección 4 del reporte)}
+\begin{longtable}{>{\raggedright}p{3.2cm}>{\raggedright}p{11.9cm}c}
+\toprule
+Punto & Corrección & Est.\\\midrule\endhead
+4.1 Notación & Se unifica $\omega$ (antes $w$), $N_\tau$ (antes $N$, $N_t$), $\delta\tau$ y $a=\omega\delta\tau$ (antes $\epsilon$, $\delta t$, $\varepsilon$) y $g=\tilde\lambda$. Se corrige $\hat H_{mn}=\langle m|\hat H|n\rangle$, se numeran la acción reescalada y $\Delta S_E$, se escribe $O(a^2)$ en lugar de $O(\tau^2)$ y se define $\beta$. Se distingue energía virial de red y espectral de red (tabla~4). & A\tabularnewline
+4.2 Figuras & Antigua fig.~1 (captura de la Tabla~I de Mittal) $\to$ tabla~1 tipografiada con fuente. Antiguas figs.~2 y 4 (capturas de consola) $\to$ sus cifras pasan a la tabla~5; la densidad se muestra en la nueva fig.~1 con referencias de red y continuo superpuestas. Antiguas figs.~3 y 5 $\to$ solo el correlador (fig.~2). Antiguas figs.~6 y 7 (``Solución Gemini'', con referencia errónea 17.231) se retiran como resultado y se mencionan como rechazadas. Antigua fig.~9 $\to$ fig.~3 con pie autosuficiente y valor de $g=1000$ rechazado. Nueva fig.~4 vectorial. \textbf{Pendiente (E):} barras de error por intervalo y en $C(n)$, y exportar las figuras del equipo como vectoriales. & P\tabularnewline
+4.3 Ortografía y estilo & Corregidos: título con tildes, ``ésta consiste'', ``Diagonalización'', ``también'', ``cuántico'', ``Análisis'', ``Feynman'', ``observables'', ``suposiciones'', ``condiciones'', ``despreciables'', ``Markov'', ``Gemini'', ``auditoría'', ``energía''. ``Tamaño de acierto'' $\to$ ``amplitud máxima del salto''. ``Amplitud de oscilación'' $\to$ dispersión $\sigma_x=\sqrt{\langle x^2\rangle}$ ($\langle x\rangle=0$ por paridad), con valores. Se eliminan ``excelente acuerdo'' y afirmaciones sin criterio cuantitativo. & A\tabularnewline
+4.4 Bibliografía & Todas las referencias se citan numéricamente en el texto (antes [2], [8], [9] no aparecían). Se añade el arXiv de Mittal (1811.04669, comprobado en arXiv) y las referencias de autocorrelación y Metropolis del Anexo A (Wolff, Creutz--Freedman, Metropolis, Hastings), más Coleman, Lüscher--Wolff y Light--Carrington para los métodos citados como contexto. Claude se identifica como Opus 5.5. \textbf{Pendiente (E):} modelo y versión de Gemini y OpenAI, y fechas de uso. & P\tabularnewline
+\bottomrule
+\end{longtable}
+
+\subsection*{J.3 Matriz de requisitos del curso}
+\begin{longtable}{>{\raggedright}p{3.2cm}>{\raggedright}p{11.9cm}}
+\toprule
+Requisito (estado previo) & Acción\tabularnewline\midrule\endhead
+Título (faltan tildes) & ``Oscilador anarmónico cuántico''.\tabularnewline
+Resumen (parcial) & Reescrito con cifras: acuerdo de brechas con la red ($0.02$--$0.3$\,\%), desviación de energía ($0.2$--$1$\,\%), errores subestimados y lista de resultados rechazados.\tabularnewline
+Teoría (parcial) & Secs.~2.4--2.7 corregidas (traza, densidad térmica, Metropolis, virial exacto, escala temporal del correlador).\tabularnewline
+Análisis y resultados (parcial) & Tablas 3--5 y figs.~1--4; separación explícita entre resultados propios, de IA y deterministas.\tabularnewline
+Conclusiones (parcial) & Reescritas en términos cuantitativos y coherentes con el Anexo A.\tabularnewline
+Bibliografía (parcial) & Ver J.2, punto 4.4.\tabularnewline
+Declaración de IA & Incorporada al final de M (antes solo en A.8).\tabularnewline
+Extensión & El artículo corregido ocupa seis páginas; este anexo es suplementario.\tabularnewline
+\bottomrule
+\end{longtable}
+
+\subsection*{J.4 Respuesta resumida al pliego de preguntas}
+\begin{longtable}{>{\raggedright}p{3.2cm}>{\raggedright}p{11.9cm}}
+\toprule
+Pregunta & Respuesta en esta versión\tabularnewline\midrule\endhead
+1. Metropolis & El texto ya coincide con la ec.~\eqref{eq:metro}. \emph{Equipo:} identificar el núcleo de cada figura y confirmar que $h$ se congeló antes de medir.\tabularnewline
+2. Derivaciones y escalas & $u_c+u_k$ es lo correcto (verificado numéricamente); la pendiente incluye $\delta\tau$ (ec.~\eqref{eq:corr}). \emph{Equipo:} corregir V, pp.~3, 5 y 8, y dar $N_\tau$, $\beta$, $h$, $N_{\rm therm}$ por corrida.\tabularnewline
+3. Virial & Sí: la identidad es exacta y los momentos de Gemini eran incorrectos (sec.~2.6 y 4.4). \emph{Equipo:} estimador cinético independiente.\tabularnewline
+4. Densidad excitada & Histogramas retirados. El valor $14.666\pm0.000$ se rechaza. \emph{Equipo:} ventanas, covarianzas y grados de libertad.\tabularnewline
+5. Autocorrelación & Todos los errores publicados usan \texttt{uwerr} y se declaran subestimados. \emph{Equipo:} recalcular con el método $\Gamma$.\tabularnewline
+6. Convergencia & Las mallas finas son solo deterministas (sec.~4.3). $17.278$ es el valor correcto; $17.231$ se rechaza. DVR y GEVP no se ejecutaron. \emph{Equipo:} corridas MCMC con malla fina y a $g\ll1$.\tabularnewline
+7. Acoplamiento negativo & Retirado; sustituido por el doble pozo estable como trabajo futuro.\tabularnewline
+8. Trazabilidad & Resultados aceptados y rechazados listados en sec.~4.4. \emph{Equipo:} archivos de A.9 y versiones de los modelos.\tabularnewline
+\bottomrule
+\end{longtable}
+
+\subsection*{J.5 Pendientes que solo puede resolver el equipo (marcados en rojo en M)}
+\begin{enumerate}\setlength{\itemsep}{1pt}
+\item Recalcular todas las incertidumbres con el método $\Gamma$ o jackknife por bloques, incluidas las brechas, y actualizar la tabla~5 (crítica 3.10).
+\item Ejecutar con MCMC el protocolo de malla fina ($a\in[0.01,0.04]$) para obtener un límite continuo Monte Carlo con errores (3.8) y, si se quiere afirmar acuerdo perturbativo, corridas a $g\ll1$ (3.12).
+\item Completar la tabla~2 ($h$, aceptación, $N_{\rm therm}$, número de medidas, semillas) y confirmar $N_\tau$ por corrida (3.4, 3.9).
+\item Documentar la función y ventana de ajuste de las brechas, covarianza y $\chi^2/$dof (3.7); aclarar $0.985$ frente a $0.982$.
+\item Publicar el código y los datos con un identificador persistente y crear la tabla de procedencia figura–script–parámetros (3.13).
+\item Identificar el modelo y la versión de Gemini y OpenAI y las fechas de uso (4.4).
+\item Corregir las notas manuscritas V (signos, factores de dos, $\delta\tau$ en la pendiente) y transcribirlas a \LaTeX{} (3.3, 3.7).
+\item Sustituir las capturas de consola restantes por figuras vectoriales con barras de error (4.2).
+\end{enumerate}
+
+\subsection*{J.6 Verificaciones realizadas en esta revisión}
+\begin{itemize}\setlength{\itemsep}{1pt}
+\item Diferencias finitas, dominio $[-8,8]$ ($g\le1$) o escalado como $g^{-1/6}$, $\Delta x=0.002$ o $0.0005$: tabla~3; $|\psi_0(0)|^2=2.2335$ para $g=1000$.
+\item Matriz de transferencia con 701 puntos: tabla~4; los seis valores coinciden con los del reporte a todas las cifras.
+\item Coeficientes perturbativos (ecs.~(3)--\eqref{eq:pert}) contra diagonalización: errores de $0.019$\,\%, $0.80$\,\%, $1.41$\,\% y $7.47$\,\% en $g=0.01$, $0.04$, $0.05$ y $0.10$.
+\item Igualdad entre diferencia local y global de la acción: 800 configuraciones aleatorias, error relativo máximo $1.1\times10^{-14}$.
+\item Cálculos de cocientes y porcentajes de las tablas~5 y del texto a partir de las cifras publicadas por el equipo.
+\end{itemize}
+\normalsize

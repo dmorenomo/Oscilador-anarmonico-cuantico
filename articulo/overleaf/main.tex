@@ -1,0 +1,323 @@
+% =====================================================================
+%  Oscilador anarmónico cuántico -- versión corregida (respuesta a pares)
+%  Compilar con pdfLaTeX en Overleaf. Figuras en la carpeta figuras/.
+%  Las marcas en rojo (\pend{...}) son datos que solo el equipo tiene.
+%  Para quitarlas al final: \renewcommand{\pend}[1]{#1}
+% =====================================================================
+\documentclass[10pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[spanish,es-tabla,es-nodecimaldot]{babel}
+\usepackage{lmodern}
+\usepackage{url}
+\usepackage{amsmath}
+\usepackage{amsfonts}
+\usepackage{amssymb}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{multicol}
+\usepackage{xcolor}
+\usepackage{fancyhdr}
+\usepackage{enumitem}
+\usepackage{titlesec}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{array}
+\usepackage{caption}
+\usepackage[left=2.00cm, right=2.00cm, top=2.00cm, bottom=2.00cm]{geometry}
+\usepackage[hidelinks]{hyperref}
+\captionsetup{font=small,labelfont=bf}
+\titlespacing{\section}{0pt}{6pt}{3pt}
+\titlespacing{\subsection}{0pt}{4pt}{2pt}
+% Encabezado
+\fancypagestyle{mainpages}{%
+	\fancyhf{}%
+	\fancyhead[L]{Investigación a la introducción teórica}%
+	\fancyhead[R]{Departamento de Física}%
+	\fancyfoot[C]{-\thepage-}%
+}
+\setlength{\headheight}{14pt}
+\setlength{\headsep}{10pt}
+\definecolor{azul}{rgb}{0.0, 0.53, 0.74}
+\newcommand{\pend}[1]{\textcolor{red!70!black}{[#1]}}
+\DeclareMathOperator{\arccosh}{arccosh}
+\setlength{\intextsep}{6pt}
+\setlength{\textfloatsep}{6pt}
+\setlist{nosep,leftmargin=*}
+\begin{document}
+	\pagestyle{mainpages}
+
+	\begin{center}
+		{\Large \textbf{Oscilador anarmónico cuántico}}\\
+		\vspace{2mm}
+		{\large Nicolás Acero Vargas\hyperlink{af1}{$^{1}$}, Jhon Sebastian Palacio\hyperlink{af1}{$^{1}$}, Daniel Santiago Moreno\hyperlink{af1}{$^{1}$}}\\
+		\vspace{5mm}
+		\hypertarget{af1}{$^1$}\textit{Universidad Nacional de Colombia, Departamento de Física}
+	\end{center}
+
+	\begin{center}
+		\textcolor{azul}{\rule{150mm}{0.5mm}}
+	\end{center}
+
+	\begin{abstract}
+El oscilador anarmónico cuántico $V(x)=\tfrac12 m\omega^2x^2+\lambda x^4$ no admite solución analítica exacta y constituye un banco de pruebas estándar para métodos no perturbativos. Estudiamos el sistema mediante la integral de camino en tiempo euclídeo discretizado, muestreada con el algoritmo de Metropolis, para el acoplamiento adimensional $g=\lambda\hbar/(m^2\omega^3)\in\{0,1,50,1000\}$. Como referencia independiente se emplean diagonalización por diferencias finitas (continuo) y la matriz de transferencia a paso $a=\omega\,\delta\tau$ fijo (red). Las brechas $\Delta E_{10}$ obtenidas por el equipo a $a=0.02$ concuerdan con la referencia de red al $0.02$–$0.3$\,\% ($g=50$, $1000$), y la energía virial del estado base se desvía de la energía virial de red entre $0.2$ y $1$\,\%; sin embargo, las incertidumbres estadísticas publicadas están subestimadas (estimador sin autocorrelación) y no permiten afirmar compatibilidad estadística. Se muestra que la extrapolación lineal al continuo desde $a\in[0.10,0.25]$ falla para $g=1000$, y se rechazan explícitamente la tabla de resultados y las densidades excitadas propuestas con asistencia de IA (Gemini), que no fueron reproducibles. El trabajo se desarrolló con asistencia de IA (Gemini para elaboración; Claude y OpenAI para auditoría); todas las cifras aceptadas fueron verificadas por el equipo con métodos independientes.
+	\end{abstract}
+
+	\begin{center}
+		\textcolor{azul}{\rule{150mm}{0.5mm}}
+	\end{center}
+
+	\raggedcolumns
+	\begin{multicols}{2}
+\section{Introducción}
+El oscilador armónico cuántico es uno de los pocos sistemas con solución exacta de la ecuación de Schrödinger y es la base de la teoría de perturbaciones. Cuando el término cuártico del potencial no es despreciable, como en vibraciones moleculares anarmónicas o en la teoría $\phi^4$ de campos, el modelo armónico deja de ser suficiente y la serie perturbativa en el acoplamiento es asintótica y divergente~\cite{bender}. Se requieren entonces métodos no perturbativos.
+
+Feynman propuso formular la mecánica cuántica como una suma sobre todas las trayectorias que conectan un estado inicial con uno final, cada una pesada por la acción clásica~\cite{kleinert,feynmankleinert}. Tras la rotación de Wick $t\to-i\tau$, el peso oscilatorio $e^{iS/\hbar}$ se convierte en el peso real $e^{-S_E/\hbar}$, con $S_E$ la acción euclídea, y la función de partición cuántica adopta la forma de una función de partición estadística clásica~\cite{creutz}. Al discretizar el tiempo euclídeo, el problema se convierte en un sistema clásico de $N_\tau$ variables que puede muestrearse con Monte Carlo por cadenas de Markov (MCMC), en particular con el algoritmo de Metropolis~\cite{metropolis,westbroek,morningstar}.
+
+El objetivo de este trabajo es calcular, con este formalismo, la energía del estado base, la primera brecha $\Delta E_{10}=E_1-E_0$ y la densidad de posición del estado base para varios acoplamientos, siguiendo el esquema de Mittal \textit{et al.}~\cite{mittal}. Se usó asistencia de inteligencia artificial (IA) para proponer modelos y código y para auditarlos~\cite{gemini,claude,openai}; por ello prestamos especial atención a separar los resultados verificados de forma independiente de los rechazados.
+
+\section{Marco teórico}
+\subsection{Hamiltoniano y unidades}
+El sistema está descrito por
+\begin{equation}
+\hat H=\frac{\hat p^2}{2m}+\frac12 m\omega^2\hat x^2+\lambda\hat x^4 ,\qquad \lambda\ge 0. \label{eq:H}
+\end{equation}
+Con la longitud $\ell_0=\sqrt{\hbar/(m\omega)}$ y la energía $\hbar\omega$ como unidades, $q=x/\ell_0$ y el acoplamiento adimensional es $g\equiv\tilde\lambda=\lambda\hbar/(m^2\omega^3)$. Equivalentemente, en unidades $\hbar=m=\omega=1$,
+\begin{equation}
+\hat H=-\frac12\frac{d^2}{dq^2}+\frac{q^2}{2}+g\,q^4 . \label{eq:Hadim}
+\end{equation}
+En adelante escribimos $x$ en lugar de $q$ y todas las energías están en unidades de $\hbar\omega$. Para $g=0$ se recupera el oscilador armónico. Se buscan las soluciones de $\hat H\psi_n=E_n\psi_n$.
+
+\subsection{Diagonalización en la base del oscilador armónico}
+Los estados se expanden en una base truncada de Fock, $|\psi_n\rangle=\sum_{k=0}^{N-1}c_k^{(n)}|k\rangle$, con $\hat x=(\hat a+\hat a^\dagger)/\sqrt{2\Omega}$ y $\hat a|k\rangle=\sqrt{k}|k-1\rangle$, $\hat a^\dagger|k\rangle=\sqrt{k+1}|k+1\rangle$. La matriz $H_{mn}=\langle m|\hat H|n\rangle$ se diagonaliza numéricamente; la frecuencia auxiliar $\Omega$ cambia la base pero no el Hamiltoniano físico y mejora la convergencia para $g$ grande. Como referencia independiente se usó además diferencias finitas centradas (sección~\ref{sec:ref}). La representación de variable discreta (DVR)~\cite{dvr} se menciona solo como alternativa: \emph{no se ejecutó en este trabajo}.
+
+\subsection{Teoría de perturbaciones}
+Para $g\ll1$, con $\hat H=\hat H_0+g\hat x^4$, hasta segundo orden~\cite{bender}
+\begin{align}
+E_0&=\tfrac12+\tfrac34 g-\tfrac{21}{8}g^2+O(g^3),\\
+E_1&=\tfrac32+\tfrac{15}{4} g-\tfrac{165}{8}g^2+O(g^3),\\
+\Delta E_{10}&=1+3g-18g^2+O(g^3). \label{eq:pert}
+\end{align}
+La comparación con la diagonalización (fig.~\ref{fig:ref}b) muestra un error relativo de $0.02$\,\% en $g=0.01$, $0.8$\,\% en $g=0.04$ y $7.5$\,\% en $g=0.1$; en $g=1$ la ec.~\eqref{eq:pert} da $-14$, fuera de su régimen.
+
+\subsection{Integral de camino euclídea}
+Con $\beta$ la extensión del tiempo euclídeo (en unidades $\hbar=\omega=1$, $\beta$ representa $\hbar\beta\omega$),
+\begin{equation}
+Z(\beta)=\operatorname{Tr}e^{-\beta\hat H}=\sum_n e^{-\beta E_n}=\oint\!\mathcal{D}x\,e^{-S_E[x]}, \label{eq:Z}
+\end{equation}
+\begin{equation}
+S_E[x]=\int_0^\beta d\tau\left[\frac12\Big(\frac{dx}{d\tau}\Big)^2+\frac{x^2}{2}+g x^4\right], \label{eq:SE}
+\end{equation}
+donde la integral recorre trayectorias periódicas $x(\beta)=x(0)$. La periodicidad produce la traza~\eqref{eq:Z}; \emph{no} elimina por sí sola los estados excitados. La densidad de posición muestreada es la térmica,
+\begin{equation}
+P_\beta(x)=\frac{\sum_n e^{-\beta E_n}|\psi_n(x)|^2}{\sum_n e^{-\beta E_n}}, \label{eq:Pbeta}
+\end{equation}
+que se reduce a $|\psi_0(x)|^2$ cuando $\beta\Delta E_{10}\gg1$. Con $\beta\Delta E_{10}\ge20$ el peso relativo del primer excitado es $\le e^{-20}\simeq2\times10^{-9}$.
+
+Se discretiza $\tau_k=k\,\delta\tau$, $k=0,\dots,N_\tau-1$, con $\beta=N_\tau\delta\tau$, $x_k=x(\tau_k)$ y $a=\omega\delta\tau$:
+\begin{equation}
+S_E=\sum_{k=0}^{N_\tau-1}\left[\frac{(x_{k+1}-x_k)^2}{2a}+a\Big(\frac{x_k^2}{2}+g x_k^4\Big)\right],\ x_{N_\tau}\equiv x_0. \label{eq:Sdisc}
+\end{equation}
+El error de discretización de los observables es $O(a^2)$~\cite{creutz,westbroek}.
+
+\subsection{Algoritmo de Metropolis}
+Se genera una cadena de Markov cuya distribución estacionaria es
+$\pi[x]\propto e^{-S_E[x]}$. Se propone $x_k'=x_k+d$, con $d\sim U[-h,h]$; $h$ es la \emph{amplitud máxima} del salto y $d$ el salto aleatorio. Como la propuesta es simétrica, el criterio
+\begin{equation}
+A(x\to x')=\min\!\left(1,e^{-\Delta S_E}\right),\quad \Delta S_E=S_E[x']-S_E[x], \label{eq:metro}
+\end{equation}
+satisface el balance detallado $\pi(x)A(x\to x')=\pi(x')A(x'\to x)$~\cite{metropolis,hastings}. En particular, un movimiento con $\Delta S_E>0$ \emph{se acepta con probabilidad} $e^{-\Delta S_E}$; aceptar solo $\Delta S_E<0$ convertiría el algoritmo en una minimización y no muestrearía las fluctuaciones cuánticas. La amplitud $h$ puede ajustarse durante la termalización, pero debe congelarse antes de medir para que el núcleo sea fijo.
+
+Las configuraciones sucesivas están correlacionadas. Con $\tau_{\rm int}=\tfrac12+\sum_{t\ge1}\rho(t)$, la varianza de la media de $N$ medidas es $\sigma^2_{\bar A}\simeq2\tau_{\rm int}\operatorname{Var}(A)/N$, es decir, $N_{\rm eff}=N/(2\tau_{\rm int})$~\cite{wolff}. Ignorar la autocorrelación ($\tau_{\rm int}=\tfrac12$) subestima los errores.
+
+\subsection{Teorema del virial}
+Para $\hat D=(\hat x\hat p+\hat p\hat x)/2$ y cualquier estado ligado estacionario, $0=\tfrac{i}{\hbar}\langle[\hat H,\hat D]\rangle=2\langle\hat K\rangle-\langle xV'(x)\rangle$. Con el potencial de~\eqref{eq:Hadim}, $2\langle K\rangle=\langle x^2\rangle+4g\langle x^4\rangle$ y
+\begin{equation}
+E_0=\langle x^2\rangle+3g\langle x^4\rangle . \label{eq:virial}
+\end{equation}
+Esta identidad es exacta para todo $g\ge0$. A paso $a$ finito, el estimador~\eqref{eq:virial} evaluado sobre la red no coincide con la energía espectral de la red; ambos convergen a $E_0$ cuando $a\to0$ (tabla~\ref{tab:red}). Su varianza debe incluir la covarianza: $\operatorname{Var}(\hat E_0)=\operatorname{Var}(x^2)+9g^2\operatorname{Var}(x^4)+6g\operatorname{Cov}(x^2,x^4)$.
+
+\subsection{Correladores y estados excitados}
+Para el correlador conexo $C(\tau)=\langle x(\tau)x(0)\rangle-\langle x\rangle^2$ y $\beta\to\infty$,
+\begin{equation}
+C(\tau)=\sum_{n\ge1}|\langle0|\hat x|n\rangle|^2e^{-(E_n-E_0)\tau}\simeq A\,e^{-\Delta E_{10}\tau}, \label{eq:corr}
+\end{equation}
+con $A=|\langle0|\hat x|1\rangle|^2$, que en general \emph{no} es $C(0)$. En la red, $\ln C(n\delta\tau)=\ln A-(\delta\tau\,\Delta E_{10})\,n$: si $b$ es la pendiente respecto de $n$ (logaritmo natural), $\Delta E_{10}=-b/\delta\tau$ (con $\log_{10}$ aparece además un factor $\ln10$). Con periodicidad el correlador es un coseno hiperbólico y la masa efectiva
+\begin{equation}
+\Delta E_{\rm eff}(n)=\frac{1}{\delta\tau}\arccosh\frac{C(n-1)+C(n+1)}{2C(n)} \label{eq:meff}
+\end{equation}
+debe presentar una meseta en la ventana de ajuste. El problema generalizado de autovalores (GEVP)~\cite{luscher} permitiría extraer varios niveles a partir de una matriz de correladores; \emph{no se implementó en este trabajo}.
+
+\section{Metodología}
+\subsection{Acción reescalada y diferencia local}
+Siguiendo a Mittal \textit{et al.}~\cite{mittal}, en el código se usan las variables $u_k=x_k/a$ (adimensionales en las unidades de~\eqref{eq:Hadim}). La acción~\eqref{eq:Sdisc} se escribe
+\begin{equation}
+S_E=\sum_{k=1}^{N_\tau}\left[\frac a2(u_{k+1}-u_k)^2+\frac{a^3}{2}u_k^2+g\,a^5u_k^4\right],\ u_{N_\tau+1}\equiv u_1. \label{eq:Su}
+\end{equation}
+Al proponer $u_k\to u_c=u_k+d$ solo cambian los dos enlaces cinéticos que contienen $u_k$ y los términos locales de $u_k$:
+\begin{align}
+\Delta S_E={}&a\,d\left[\Big(1+\tfrac{a^2}{2}\Big)(u_c+u_k)-u_{k-1}-u_{k+1}\right]\nonumber\\
+&+g\,a^5\big(u_c^4-u_k^4\big), \label{eq:dS}
+\end{align}
+con índices periódicos. Una prueba automatizada sobre 800 configuraciones aleatorias, incluidos los sitios de frontera $k=1$ y $k=N_\tau$, confirma que~\eqref{eq:dS} coincide con $S_E[u']-S_E[u]$ evaluado globalmente con~\eqref{eq:Su} (diferencia relativa máxima $10^{-14}$). $\Delta S_E$ es un \emph{cambio de acción} euclídea (adimensional, pues está dividida por $\hbar$), no un cambio de entropía.
+
+\subsection{Parámetros de simulación}
+La tabla~\ref{tab:mittal} reproduce los pares $(N_{\rm therm},h)$ publicados por Mittal \textit{et al.}~\cite[Tabla~I]{mittal}; es una calibración externa, no propia. Los parámetros efectivos de las corridas del equipo se resumen en la tabla~\ref{tab:propios}. Según las notas de verificación del equipo, la extensión temporal fue $N_\tau=\operatorname{int}(250/a)$, es decir $\beta\simeq250$ y $\beta\Delta E_{10}\ge250$, lo que hace despreciable la contaminación térmica de~\eqref{eq:Pbeta} \pend{confirmar para cada corrida}. Las corridas a $a=0.02$ para $g=50$ y $1000$ tuvieron aceptación de $72$–$80$\,\%, fuera del intervalo $50$–$60$\,\% fijado inicialmente; una tasa alta no sesga el algoritmo, pero indica saltos pequeños y mezcla más lenta.
+
+\begin{table}[H]\centering\small
+\caption{Pares $(N_{\rm therm},h)$ que dan aceptación de $50$–$60$\,\% según Mittal \textit{et al.}~\cite[Tabla~I]{mittal} (calibración externa).}\label{tab:mittal}
+\begin{tabular}{ccccc}\toprule
+$a$ & $g=0$ & $g=1$ & $g=50$ & $g=1000$\\\midrule
+0.01 & -- & -- & -- & (200,16)\\
+0.02 & -- & -- & (300,11) & (100,14)\\
+0.05 & -- & (500,9) & (100,9) & (100,8)\\
+0.10 & (500,5) & (200,5) & (100,5) & (100,6)\\
+0.25 & (100,3.5) & (100,3.5) & (100,2.5) & (100,1.5)\\
+0.50 & (100,2.5) & (100,2) & (100,1.3) & (100,0.7)\\
+1.00 & (100,1.5) & (100,1.2) & (100,0.5) & (100,0.3)\\\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[H]\centering\small
+\caption{Parámetros efectivos de las corridas propias; $N_\tau$ inferido de $\operatorname{int}(250/a)$. \pend{—}: dato no disponible en el manuscrito; debe completarlo el equipo a partir de las bitácoras.}\label{tab:propios}
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{cccccc}\toprule
+$g$ & $a$ & $N_\tau$ & $h$ & acept. (\%) & $N_{\rm therm}$, $N_{\rm med}$\\\midrule
+0 & 0.10 & 2500 & 5 & 59.45 & \pend{—}\\
+50 & 0.02 & 12500 & \pend{—} & \pend{—} & \pend{—}\\
+1000 & 0.02 & 12500 & 7 & 72.46 & \pend{—}\\
+1000 & 0.02 & 12500 & 5 & 79.93 & \pend{—}\\\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Referencias independientes}\label{sec:ref}
+\emph{Continuo:} diferencias finitas centradas de~\eqref{eq:Hadim} con condiciones de Dirichlet, dominio $[-8,8]$ (escalado como $g^{-1/6}$ para $g\ge50$) y $\Delta x\le0.002$. \emph{Red:} matriz de transferencia simétrica
+\begin{equation}
+K_a(x,y)=\frac{1}{\sqrt{2\pi a}}\exp\!\Big[-\frac{(x-y)^2}{2a}-\frac a2\big(V(x)+V(y)\big)\Big],
+\end{equation}
+discretizada con cuadratura uniforme de $701$ puntos. Si $\kappa_0>\kappa_1$ son sus dos autovalores dominantes y $\phi_0$ el autovector fundamental, $\Delta E_{10}^{\rm red}=-a^{-1}\ln(\kappa_1/\kappa_0)$ y la energía virial de red es $\langle\phi_0|x^2+3gx^4|\phi_0\rangle$, que es el valor esperado del estimador MCMC a paso $a$ y $\beta\to\infty$.
+
+\subsection{Errores estadísticos}
+La función \texttt{uwerr} empleada en las corridas originales fijaba $\tau_{\rm int}=\tfrac12$, es decir, devolvía el error de muestras independientes. Los errores de la tabla~\ref{tab:mcmc} provienen de ese estimador y \emph{están subestimados}; la auditoría (Anexo~A, tabla A2) estimó factores de subestimación de $3.7$ y $7.6$ en dos casos. El protocolo corregido es el método $\Gamma$ de Wolff~\cite{wolff}, con $\tau_{\rm int}$ por observable y por cadena, o bloques de longitud $\ge10\tau_{\rm int}$ con jackknife.
+
+\section{Resultados}
+\subsection{Valores de referencia}
+La tabla~\ref{tab:ref} da los niveles del continuo. Los valores coinciden con los del Anexo~A y con un cálculo independiente de los evaluadores. Se cumple~\eqref{eq:virial} a la precisión mostrada: p.\,ej., para $g=1000$, $\langle x^2\rangle+3g\langle x^4\rangle=6.6942$.
+
+\begin{table}[H]\centering\small
+\caption{Referencia del continuo (diferencias finitas). $\Delta E_{20}\equiv E_2-E_0$.}\label{tab:ref}
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{crrrrr}\toprule
+$g$ & $E_0$ & $E_1$ & $E_2$ & $\langle x^2\rangle_0$ & $\langle x^4\rangle_0$\\\midrule
+0 & 0.50000 & 1.50000 & 2.50000 & 0.50000 & 0.75000\\
+1 & 0.80377 & 2.73789 & 5.17929 & 0.25715 & 0.18221\\
+50 & 2.49971 & 8.91509 & 17.43698 & 0.07731 & 0.01615\\
+1000 & 6.69422 & 23.97219 & 47.01728 & 0.02870 & 0.00222\\\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[H]\centering\small
+\caption{Referencia de red (matriz de transferencia) frente al continuo.}\label{tab:red}
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{ccrrrr}\toprule
+$g$ & $a$ & $E_{\rm vir}^{\rm red}$ & $-\tfrac{\ln\kappa_0}{a}$ & $\Delta E_{10}^{\rm red}$ & $\Delta E_{10}^{\rm cont}$\\\midrule
+0 & 0.10 & 0.49938 & 0.49979 & 0.99958 & 1.00000\\
+1 & 0.10 & 0.79775 & 0.80174 & 1.92729 & 1.93412\\
+50 & 0.10 & 2.29389 & 2.42433 & 6.15964 & 6.41539\\
+50 & 0.02 & 2.48916 & 2.49617 & 6.40322 & 6.41539\\
+1000 & 0.10 & 4.61497 & 5.77650 & 14.27652 & 17.27797\\
+1000 & 0.02 & 6.50128 & 6.62750 & 17.04960 & 17.27797\\\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Resultados MCMC propios}
+La tabla~\ref{tab:mcmc} compara las corridas del equipo con la referencia de red al mismo $a$. Las brechas a $a=0.02$ concuerdan con la red al $0.02$\,\% ($g=50$) y $0.28$\,\% ($g=1000$); para $g=0$ la diferencia es $1.5$\,\%. Las energías se desvían de $E^{\rm red}_{\rm vir}$ entre $0.2$ y $1$\,\%, pero en cuatro de cinco casos esa desviación equivale a $5$–$16$ veces el error declarado: esto confirma que los errores publicados no son confiables, no constituye una significancia estadística, y no permite atribuir la diferencia solo a la autocorrelación sin medirla. No se dispone de incertidumbres para las brechas propias.
+
+\begin{table}[H]\centering\small
+\caption{Corridas MCMC propias. $\sigma$: error declarado (sin autocorrelación, subestimado). $r=|E_0-E_{\rm vir}^{\rm red}|/\sigma$ es solo un diagnóstico.}\label{tab:mcmc}
+\setlength{\tabcolsep}{2.5pt}
+\begin{tabular}{cclrcc}\toprule
+$g$ & $a$ & $E_0\pm\sigma$ & $r$ & $\Delta E_{10}$ & $\frac{\Delta E_{10}-\Delta E^{\rm red}_{10}}{\Delta E^{\rm red}_{10}}$\\\midrule
+0 & 0.10 & $0.5016\pm0.0004$ & 5.5 & 0.985$^a$ & $-1.5$\,\%\\
+50 & 0.02 & $2.4655\pm0.0015$ & 15.8 & 6.404 & $+0.02$\,\%\\
+50 & 0.02 & $2.4944\pm0.0099$ & 0.5 & & \\
+1000 & 0.02 & $6.4763\pm0.0020$ & 12.5 & & \\
+1000 & 0.02 & $6.4911\pm0.0012$ & 8.5 & 17.097 & $+0.28$\,\%\\\bottomrule
+\end{tabular}\\[2pt]
+{\footnotesize $^a$Salida de consola de la corrida de la fig.~\ref{fig:corr}a; el Anexo~A (tabla A3) reporta 0.982. \pend{El equipo debe precisar la cifra original.}}
+\end{table}
+
+\begin{figure}[H]\centering
+\includegraphics[width=\columnwidth]{figuras/densidad_E0_red_continuo.png}
+\caption{Densidad de posición del estado base a $a=0.10$: histograma MCMC (gris, sin barras de error por intervalo), referencia de red al mismo $a$ (azul) y continuo (negro discontinuo). Para $g=1000$ el histograma sigue a la red, no al continuo: la diferencia es error de discretización, no estadístico. $|\psi_0(0)|^2_{\rm cont}=0.564,\,0.756,\,1.362,\,2.233$.}\label{fig:dens}
+\end{figure}
+
+\begin{figure}[H]\centering
+\includegraphics[width=0.49\columnwidth]{figuras/E1_correlador_L0.png}\hfill
+\includegraphics[width=0.49\columnwidth]{figuras/E1_correlador_L1000.png}
+\caption{Correlador conexo $C(n\delta\tau)$ de las corridas propias (escala logarítmica, sin barras de error). (a) $g=0$, $a=0.10$; (b) $g=1000$, $a=0.02$. La pendiente $b$ respecto de $n$ da $\Delta E_{10}=-b/\delta\tau$ [ec.~\eqref{eq:corr}].}\label{fig:corr}
+\end{figure}
+
+Las densidades del primer estado excitado que aparecían en la versión anterior se \textbf{retiran}: una cadena que muestrea $e^{-S_E}$ con $\beta\simeq250$ tiene como distribución objetivo~\eqref{eq:Pbeta}, es decir $|\psi_0|^2$, y termalizar más no la cambia. La relación $|\psi_1|^2=2x^2|\psi_0|^2$ solo vale para $g=0$; para $g>0$, $x\psi_0$ no es estado propio. Obtener $|\psi_1|^2$ requiere un estimador con inserción de un operador impar o proyección al sector impar, que no se implementó.
+
+\begin{figure}[H]\centering
+\includegraphics[width=\columnwidth]{figuras/masa_efectiva_E1.png}
+\caption{Masa efectiva~\eqref{eq:meff} de la implementación auditada a $a=0.10$, con ventana y ajuste del código, referencia de red al mismo $a$ (discontinua) y continuo (punteada). Ajustes: $0.992\pm0.042$, $1.889\pm0.037$, $6.066\pm0.067$ frente a red $1.000$, $1.927$, $6.160$. El resultado $14.666\pm0.000$ para $g=1000$ se \textbf{rechaza}: la ventana contiene tres puntos y un error nulo indica un ajuste degenerado. Estos valores a $a=0.10$ no son los de la tabla~\ref{tab:mcmc} ($a=0.02$).}\label{fig:meff}
+\end{figure}
+
+\begin{figure}[H]\centering
+\includegraphics[width=\columnwidth]{figuras/referencias_deterministas.pdf}
+\caption{Cálculos deterministas (sin ruido) de referencia. (a) $g=1000$: energía espectral y virial de la red frente a $a$. La extrapolación lineal desde $a\in[0.10,0.25]$ da $5.86$ ($-12.5$\,\% respecto al continuo); con $a\le0.04$ y ajuste en $a^2$ se obtiene $6.66$ ($-0.5$\,\%). (b) Brecha exacta frente a la perturbativa~\eqref{eq:pert}.}\label{fig:ref}
+\end{figure}
+
+\subsection{Límite continuo}
+Para $g\gg1$, con $x=g^{-1/6}y$, $\hat H=g^{1/3}\big[-\tfrac12\partial_y^2+y^4+\tfrac12g^{-2/3}y^2\big]$: el espectro escala como $g^{1/3}$ y el parámetro de control es $a\Delta E_{10}$, que vale $4.3$ para $a=0.25$, $g=1000$. Por ello una extrapolación desde $a\ge0.10$ no está controlada (fig.~\ref{fig:ref}a), y el protocolo original de extrapolación propuesto por la IA se rechaza. El Anexo~A propone mallas $a\in[0.01,0.04]$ con errores deterministas de $-0.07$\,\% en $E_0$; \emph{esas corridas MCMC no se han ejecutado}, por lo que no se reporta aquí un límite continuo Monte Carlo.
+
+\subsection{Proceso con IA: resultados aceptados y rechazados}
+La propuesta inicial de Gemini~\cite{gemini} (acción, discretización y código) fue auditada por Claude~\cite{claude} y OpenAI~\cite{openai}. Se \textbf{aceptan} la acción~\eqref{eq:Su}, la diferencia local~\eqref{eq:dS} (verificada a mano y numéricamente) y el núcleo de Metropolis~\eqref{eq:metro}. Se \textbf{rechazan}: (i) la tabla de momentos que Gemini presentaba como exacta, cuyos $\langle x^4\rangle$ difieren $46$–$58$\,\% de la referencia y son incompatibles con~\eqref{eq:virial}: lo que fallaba eran esos momentos, no el teorema del virial; (ii) la referencia $\Delta E_{10}=17.231$ para $g=1000$ (el valor correcto es $17.278$); (iii) la extrapolación lineal al continuo; (iv) las densidades excitadas; (v) el estimador de errores \texttt{uwerr}. Por eso las figuras con soluciones de Gemini de la versión anterior se sustituyen por las figs.~\ref{fig:dens} y~\ref{fig:meff}, que incluyen referencias de red y continuo. La auditoría cruzada entre IAs no sustituye la verificación por identidades exactas y métodos independientes.
+
+\subsection{Perspectiva: potenciales de doble pozo}
+Con acoplamiento negativo, $V=x^2/2-|g|x^4$ no está acotado inferiormente: para trayectorias constantes $x(\tau)=R$, $S_E=\beta(R^2/2-|g|R^4)\to-\infty$ y la medida euclídea no es normalizable. Es un problema de metaestabilidad y decaimiento~\cite{coleman}, al que no se aplica el muestreo de equilibrio. La extensión físicamente viable es el doble pozo estable $V=\kappa(x^2-v^2)^2$, $\kappa>0$, donde el desdoblamiento de los dos niveles más bajos se debe al efecto túnel y puede compararse con la aproximación de instantones en el régimen $S_0/\hbar\gg1$~\cite{schafer}. Queda como trabajo futuro.
+
+\section{Conclusiones}
+\begin{enumerate}
+\item El esquema de Mittal \textit{et al.}~\cite{mittal} permite implementar la integral de camino con Metropolis; la acción local~\eqref{eq:dS} se verificó a mano y numéricamente.
+\item La dispersión de posición $\sigma_x=\sqrt{\langle x^2\rangle}$ disminuye al crecer $g$ ($0.707$, $0.507$, $0.278$, $0.169$ para $g=0,1,50,1000$) y el espectro deja de ser equiespaciado: $\Delta E_{21}/\Delta E_{10}=1,\,1.26,\,1.33,\,1.34$ (tabla~\ref{tab:ref}).
+\item Las brechas MCMC propias a $a=0.02$ concuerdan con la referencia de red al $0.02$–$0.3$\,\%; respecto al continuo difieren $0.2$–$1.0$\,\% por discretización. Sin incertidumbres corregidas no se puede afirmar compatibilidad estadística.
+\item Los errores de energía publicados están subestimados; deben recalcularse con el método $\Gamma$ antes de cualquier afirmación cuantitativa de acuerdo.
+\item La IA fue útil para revisión bibliográfica, propuesta de código y auditoría, pero produjo resultados no reproducibles que solo se detectaron con verificaciones independientes. La responsabilidad de las cifras aceptadas es del equipo.
+\end{enumerate}
+
+\paragraph{Declaración de uso de IA.} Gemini~\cite{gemini} se usó para elaborar la propuesta inicial (acción, código, estimadores); Claude Opus 5.5~\cite{claude} y OpenAI~\cite{openai} para auditoría. Las fases, errores detectados y decisiones se documentan en el Anexo~A. El equipo verificó a mano las derivaciones de las ecs.~\eqref{eq:Su}--\eqref{eq:dS} y~\eqref{eq:corr} y asume la responsabilidad del contenido.
+
+\paragraph{Disponibilidad de código y datos.} \pend{Repositorio con código, semillas y datos por figura: identificador por completar por el equipo}~\cite{codigo}.
+
+
+
+\begin{thebibliography}{99}\setlength{\itemsep}{0pt}
+\bibitem{mittal} S.~Mittal, M.~J.~E.~Westbroek, P.~R.~King, D.~D.~Vvedensky, \textit{Path integral Monte Carlo method for the quantum anharmonic oscillator}, Eur.\ J.\ Phys.\ \textbf{41}, 055401 (2020), arXiv:1811.04669.
+\bibitem{kleinert} H.~Kleinert, \textit{Path Integrals in Quantum Mechanics, Statistics, Polymer Physics, and Financial Markets}, 5.ª ed., World Scientific (2009).
+\bibitem{westbroek} M.~J.~E.~Westbroek, P.~R.~King, D.~D.~Vvedensky, S.~Dürr, \textit{User's guide to Monte Carlo methods for evaluating path integrals}, Am.\ J.\ Phys.\ \textbf{86}, 293 (2018).
+\bibitem{feynmankleinert} R.~P.~Feynman, H.~Kleinert, \textit{Effective classical partition functions}, Phys.\ Rev.\ A \textbf{34}, 5080 (1986).
+\bibitem{morningstar} C.~Morningstar, \textit{The Monte Carlo method in quantum field theory}, arXiv:hep-lat/0702020 (2007).
+\bibitem{schafer} T.~Schäfer, \textit{Instantons and Monte Carlo methods in quantum mechanics}, arXiv:hep-lat/0411010 (2004).
+\bibitem{bender} C.~M.~Bender, T.~T.~Wu, \textit{Anharmonic oscillator}, Phys.\ Rev.\ \textbf{184}, 1231 (1969).
+\bibitem{creutz} M.~Creutz, B.~Freedman, \textit{A statistical approach to quantum mechanics}, Ann.\ Phys.\ \textbf{132}, 427 (1981).
+\bibitem{metropolis} N.~Metropolis \textit{et al.}, \textit{Equation of state calculations by fast computing machines}, J.\ Chem.\ Phys.\ \textbf{21}, 1087 (1953).
+\bibitem{hastings} W.~K.~Hastings, \textit{Monte Carlo sampling methods using Markov chains and their applications}, Biometrika \textbf{57}, 97 (1970).
+\bibitem{wolff} U.~Wolff, \textit{Monte Carlo errors with less errors}, Comput.\ Phys.\ Commun.\ \textbf{156}, 143 (2004), arXiv:hep-lat/0306017.
+\bibitem{luscher} M.~Lüscher, U.~Wolff, \textit{How to calculate the elastic scattering matrix in two-dimensional quantum field theories by numerical simulation}, Nucl.\ Phys.\ B \textbf{339}, 222 (1990).
+\bibitem{dvr} J.~C.~Light, T.~Carrington, \textit{Discrete-variable representations and their utilization}, Adv.\ Chem.\ Phys.\ \textbf{114}, 263 (2000).
+\bibitem{coleman} S.~Coleman, \textit{Fate of the false vacuum: semiclassical theory}, Phys.\ Rev.\ D \textbf{15}, 2929 (1977).
+\bibitem{gemini} Google, Gemini \pend{modelo y versión por completar} [modelo de lenguaje], consultado en 2026.
+\bibitem{claude} Anthropic, Claude Opus 5.5 [modelo de lenguaje], suscripción Pro, consultado en 2026.
+\bibitem{openai} OpenAI, \pend{modelo y versión por completar} [modelo de lenguaje], consultado en 2026.
+\bibitem{codigo} N.~Acero Vargas, J.~S.~Palacio, D.~S.~Moreno, código de simulación (\texttt{gemini\_mcmc.py}, \texttt{verificacion\_auditoria\_gemini.ipynb}), Python 3.13, NumPy 2.5, SciPy 1.18 \pend{identificador persistente por completar}.
+\end{thebibliography}
+
+	\end{multicols}
+
+% Anexo con la justificación de correcciones (no cuenta en las 6 páginas).
+% Descomentar la línea siguiente para incluirlo:
+% \input{justificacion}
+\end{document}
