@@ -1,12 +1,12 @@
 # Referencias
 
-Bibliografía del artículo, con enlaces oficiales. Los PDF no se incluyen en el repositorio porque es público y casi todas las obras tienen derechos de autor de la editorial; las versiones de arXiv se distribuyen con la licencia no exclusiva de arXiv, que no permite volver a publicarlas en otro sitio. Todas se pueden leer en los enlaces.
+Bibliografía del artículo, con enlaces oficiales. Los PDF no se incluyen en el repositorio porque es público y casi todas las obras tienen derechos de autor de la editorial; las versiones de arXiv se distribuyen con la licencia no exclusiva de arXiv, que no permite volver a publicarlas en otro sitio. Todas se pueden leer en los enlaces. La excepción es Mittal et al. (2020), publicado con licencia Creative Commons Attribution 4.0 (CC BY 4.0), que se incluye aquí sin modificaciones: [Mittal_2020_Eur_J_Phys_41_055401.pdf](Mittal_2020_Eur_J_Phys_41_055401.pdf).
 
 ## Principales
 
 | Referencia | Acceso |
 |---|---|
-| S. Mittal, M. J. E. Westbroek, P. R. King y D. D. Vvedensky, *Path integral Monte Carlo method for the quantum anharmonic oscillator*, Eur. J. Phys. **41**, 055401 (2020). | [doi:10.1088/1361-6404/ab9a66](https://doi.org/10.1088/1361-6404/ab9a66) (acceso abierto, CC BY 4.0) · [arXiv:1811.04669](https://arxiv.org/abs/1811.04669) |
+| S. Mittal, M. J. E. Westbroek, P. R. King y D. D. Vvedensky, *Path integral Monte Carlo method for the quantum anharmonic oscillator*, Eur. J. Phys. **41**, 055401 (2020). | [doi:10.1088/1361-6404/ab9a66](https://doi.org/10.1088/1361-6404/ab9a66) (acceso abierto, CC BY 4.0) · [PDF](Mittal_2020_Eur_J_Phys_41_055401.pdf) · [arXiv:1811.04669](https://arxiv.org/abs/1811.04669) |
 | H. Kleinert, *Path Integrals in Quantum Mechanics, Statistics, Polymer Physics, and Financial Markets*, 5.ª ed., World Scientific (2009). | [doi:10.1142/7305](https://doi.org/10.1142/7305) (libro) |
 | M. J. E. Westbroek, P. R. King, D. D. Vvedensky y S. Dürr, *User's guide to Monte Carlo methods for evaluating path integrals*, Am. J. Phys. **86**, 293 (2018). | [doi:10.1119/1.5024926](https://doi.org/10.1119/1.5024926) · [arXiv:1712.08508](https://arxiv.org/abs/1712.08508) |
 | R. P. Feynman y H. Kleinert, *Effective classical partition functions*, Phys. Rev. A **34**, 5080 (1986). | [doi:10.1103/PhysRevA.34.5080](https://doi.org/10.1103/PhysRevA.34.5080) |
